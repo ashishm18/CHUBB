@@ -24,6 +24,7 @@ import java.time.Duration;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.ZoneOffset;
+import java.util.UUID;
 
 /**
  * Demo users, policies and claims in every lifecycle state, back-dated so SLA/overdue and
@@ -66,12 +67,12 @@ public class DemoDataSeeder implements ApplicationRunner {
         Instant now = clock.instant();
         String pw = encoder.encode("password");
 
-        AppUser alice = users.save(new AppUser("alice", pw, "Alice Nguyen", "alice@example.com", Role.CLAIMANT, null, null, now));
-        AppUser ben = users.save(new AppUser("ben", pw, "Ben Tan", "ben@example.com", Role.CLAIMANT, null, null, now));
-        AppUser chen = users.save(new AppUser("chen", pw, "Chen Wei", "chen@example.com", Role.CLAIMANT, null, null, now));
-        AppUser hannah = users.save(new AppUser("hannah", pw, "Hannah Lee", "hannah@example.com", Role.HANDLER, "APAC Motor", new BigDecimal("20000"), now));
-        AppUser henry = users.save(new AppUser("henry", pw, "Henry Smith", "henry@example.com", Role.HANDLER, "APAC Property", new BigDecimal("50000"), now));
-        users.save(new AppUser("maria", pw, "Maria Santos", "maria@example.com", Role.MANAGER, "APAC Claims", new BigDecimal("250000"), now));
+        AppUser alice = users.save(user("alice", pw, "Alice Nguyen", "alice@example.com", Role.CLAIMANT, null, null, now));
+        AppUser ben = users.save(user("ben", pw, "Ben Tan", "ben@example.com", Role.CLAIMANT, null, null, now));
+        AppUser chen = users.save(user("chen", pw, "Chen Wei", "chen@example.com", Role.CLAIMANT, null, null, now));
+        AppUser hannah = users.save(user("hannah", pw, "Hannah Lee", "hannah@example.com", Role.HANDLER, "APAC Motor", new BigDecimal("20000"), now));
+        AppUser henry = users.save(user("henry", pw, "Henry Smith", "henry@example.com", Role.HANDLER, "APAC Property", new BigDecimal("50000"), now));
+        users.save(user("maria", pw, "Maria Santos", "maria@example.com", Role.MANAGER, "APAC Claims", new BigDecimal("250000"), now));
 
         LocalDate today = LocalDate.ofInstant(now, ZoneOffset.UTC);
         LocalDate start = today.minusMonths(6);
@@ -113,6 +114,13 @@ public class DemoDataSeeder implements ApplicationRunner {
         reject(c8, hannah, "Mechanical breakdown is excluded under section 4.2 of the policy wording.", 8);
 
         log.info("Seeded demo data: 6 users (password 'password'), 6 policies, {} claims", claims.count());
+    }
+
+    /** Stable ids per demo username, so a browser token survives a backend restart in dev. */
+    private static AppUser user(String username, String pw, String name, String email, Role role, String team,
+                                BigDecimal limit, Instant now) {
+        UUID id = UUID.nameUUIDFromBytes(("demo-user:" + username).getBytes(java.nio.charset.StandardCharsets.UTF_8));
+        return new AppUser(id, username, pw, name, email, role, team, limit, now);
     }
 
     private Instant daysAgo(int days) {

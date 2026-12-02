@@ -25,7 +25,12 @@ public class AppUser {
 
     public AppUser(String username, String passwordHash, String displayName, String email,
                    Role role, String team, BigDecimal authorityLimit, Instant createdAt) {
-        this.id = UUID.randomUUID();
+        this(UUID.randomUUID(), username, passwordHash, displayName, email, role, team, authorityLimit, createdAt);
+    }
+
+    public AppUser(UUID id, String username, String passwordHash, String displayName, String email,
+                   Role role, String team, BigDecimal authorityLimit, Instant createdAt) {
+        this.id = id;
         this.username = username;
         this.passwordHash = passwordHash;
         this.displayName = displayName;

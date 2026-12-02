@@ -4,6 +4,7 @@ import com.chubb.claims.common.BusinessRuleException;
 import com.chubb.claims.policy.Policy;
 import com.chubb.claims.policy.ProductType;
 import jakarta.persistence.*;
+import org.springframework.data.domain.Persistable;
 
 import java.math.BigDecimal;
 import java.time.Instant;
@@ -17,7 +18,7 @@ import java.util.UUID;
  */
 @Entity
 @Table(name = "claim")
-public class Claim {
+public class Claim implements Persistable<UUID> {
     @Id
     private UUID id;
     private String claimNumber;
@@ -47,6 +48,13 @@ public class Claim {
     private long revision;
     @Version
     private long version;
+    /**
+     * The id is assigned by us, not the DB, so Spring Data cannot infer "new" from a null id and
+     * would call merge() - returning a different instance and silently dropping later changes made
+     * to the original. Persistable tells it explicitly that a freshly submitted claim is new.
+     */
+    @Transient
+    private boolean isNew;
 
     protected Claim() { }
 
@@ -71,6 +79,7 @@ public class Claim {
         c.slaDueAt = now.plus(policy.getProductType().decisionSla());
         c.updatedAt = now;
         c.revision = 1;
+        c.isNew = true;
         return c;
     }
 
@@ -158,6 +167,14 @@ public class Claim {
         this.revision++;
     }
 
+    @Override
+    public boolean isNew() { return isNew; }
+
+    @PostPersist
+    @PostLoad
+    void markNotNew() { this.isNew = false; }
+
+    @Override
     public UUID getId() { return id; }
     public String getClaimNumber() { return claimNumber; }
     public UUID getPolicyId() { return policyId; }

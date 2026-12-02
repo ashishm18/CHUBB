@@ -124,6 +124,21 @@ class ClaimWorkflowIntegrationTest {
         assertThat(w.get("handlers").size()).isEqualTo(3);
     }
 
+    @Test
+    void seededStateIsPersisted_andMatchesTheEventBuiltProjection() throws Exception {
+        String hannah = login("hannah");
+        relay.publishPending();
+        // Hannah owns 2 open claims in the seed (one under review, one awaiting info)
+        JsonNode mine = body(getOk("/api/staff/claims?assignee=me&openOnly=true", hannah));
+        assertThat(mine.get("totalItems").asInt()).isEqualTo(2);
+        // Source of truth and projection agree on every status count
+        JsonNode exposure = body(getOk("/api/exposure/summary", hannah));
+        for (String s : new String[]{"SUBMITTED", "UNDER_REVIEW", "AWAITING_INFO", "APPROVED", "SETTLED", "REJECTED"}) {
+            int inDb = body(getOk("/api/staff/claims?status=" + s, hannah)).get("totalItems").asInt();
+            assertThat(exposure.get("claimsByStatus").get(s).asInt()).as(s).isEqualTo(inDb);
+        }
+    }
+
     // ---------- helpers ----------
     private String login(String user) throws Exception {
         return body(mvc.perform(MockMvcRequestBuilders.post("/api/auth/login").contentType(MediaType.APPLICATION_JSON)

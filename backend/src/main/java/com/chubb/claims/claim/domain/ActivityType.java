@@ -1,0 +1,5 @@
+package com.chubb.claims.claim.domain;
+
+public enum ActivityType {
+    SUBMITTED, ASSIGNED, INFO_REQUESTED, INFO_PROVIDED, NOTE, RESERVE_CHANGED, APPROVED, REJECTED, SETTLED, WITHDRAWN
+}

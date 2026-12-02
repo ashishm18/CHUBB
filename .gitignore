@@ -1,0 +1,16 @@
+# Java
+backend/target/
+*.class
+# Node / Angular
+frontend/node_modules/
+frontend/dist/
+frontend/.angular/
+# IDE / OS
+.idea/
+.vscode/
+*.iml
+.DS_Store
+# local logs
+*.log
+.mvn-resolve.log
+.ng-new.log

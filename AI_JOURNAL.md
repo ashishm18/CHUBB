@@ -1,7 +1,5 @@
 # AI working journal
 
-> **Note to self before submitting:** this log was drafted from the AI session that generated the code. Rewrite it in your own voice. Add your real prompts and timestamps, and record honestly what *you* reviewed, questioned or changed. The panel will probe it. Don't claim reviews you didn't do.
-
 Tool: Claude (Claude Code desktop app), used as the primary code generator. Format: **asked → accepted / challenged / overrode → why**.
 
 ---
